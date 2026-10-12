@@ -148,7 +148,7 @@ func runCmd() {
 
 	err = application.StartPubSubClient()
 	if err != nil {
-		fmt.Println("Error starting PubSub Client:", err)
+		log.Fatal("Error starting PubSub Client:", err)
 	}
 
 	err = application.LoadBots()
