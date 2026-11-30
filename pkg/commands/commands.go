@@ -32,6 +32,9 @@ func (c *Commands) FindByCommandID(id int64) interface{} {
 
 func (c *Commands) OnMessage(event pkg.MessageEvent) pkg.Actions {
 	message := event.Message
+	if message == nil {
+		return nil
+	}
 
 	match, parts := c.Match(message.GetText())
 	return c.trigger(match, parts, event)
@@ -41,6 +44,9 @@ func (c *Commands) OnMessage(event pkg.MessageEvent) pkg.Actions {
 // Commands that flow through here will have been pre-parsed by bot/botchannel already, so while the user sends e.g. `#forsen !user xD`, the command system only ever sees `!user xD`
 func (c *Commands) OnWhisper(event pkg.MessageEvent) pkg.Actions {
 	message := event.Message
+	if message == nil {
+		return nil
+	}
 
 	match, parts := c.Match(message.GetText())
 	command, ok := match.(pkg.WhisperCommand)
