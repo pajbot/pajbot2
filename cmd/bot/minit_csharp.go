@@ -1,3 +1,4 @@
+//go:build csharp
 // +build csharp
 
 package main

@@ -6,11 +6,11 @@ type ModuleFactory func() ModuleSpec
 // i.e. bot "pajbot" joins channels "pajlada" and "forsen"
 // Module list looks like this:
 // "pajbot":
-//  - "pajlada":
-//		- "MyTestModule"
-//		- "MyTestModule2"
-//  - "forsen":
-//		- "MyTestModule"
+//   - "pajlada":
+//   - "MyTestModule"
+//   - "MyTestModule2"
+//   - "forsen":
+//   - "MyTestModule"
 type BaseModule interface {
 	LoadSettings([]byte) error
 	Parameters() map[string]ModuleParameter
