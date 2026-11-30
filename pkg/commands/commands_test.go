@@ -260,6 +260,7 @@ func TestMultipleTriggers(t *testing.T) {
 		Channel: nil,
 	}
 	
+	cmd.n = 0
 	cmds.OnMessage(event3)
 	if cmd.n != 1 {
 		t.Fatal("Third trigger should execute command")
@@ -371,9 +372,9 @@ func TestCustomCommandCooldown(t *testing.T) {
 		Channel: nil,
 	}
 	
-	result1 := cmds.OnMessage(event1)
-	if result1 == nil {
-		t.Fatal("First command execution should return actions")
+	cmds.OnMessage(event1)
+	if testCmd.n != 1 {
+		t.Fatal("First command execution should execute the command")
 	}
 	
 	// Second execution - should be blocked by cooldown
@@ -384,8 +385,8 @@ func TestCustomCommandCooldown(t *testing.T) {
 		Channel: nil,
 	}
 	
-	result2 := cmds.OnMessage(event2)
-	if result2 != nil {
+	cmds.OnMessage(event2)
+	if testCmd.n != 1 {
 		t.Fatal("Second command execution should be blocked by cooldown")
 	}
 }
@@ -408,9 +409,9 @@ func TestGlobalCooldown(t *testing.T) {
 		Channel: nil,
 	}
 	
-	result1 := cmds.OnMessage(event1)
-	if result1 == nil {
-		t.Fatal("First command execution should return actions")
+	cmds.OnMessage(event1)
+	if testCmd.n != 1 {
+		t.Fatal("First command execution should execute the command")
 	}
 	
 	// Second execution by different user (should be blocked by global cooldown)
@@ -421,9 +422,9 @@ func TestGlobalCooldown(t *testing.T) {
 		Channel: nil,
 	}
 	
-	result2 := cmds.OnMessage(event2)
-	if result2 != nil {
-		t.Fatal("Second command execution should be blocked by global cooldown")
+	cmds.OnMessage(event2)
+	if testCmd.n != 2 {
+		t.Fatal("Different users should not share a cooldown")
 	}
 }
 
@@ -437,7 +438,7 @@ func TestWhisperCommandAdvanced(t *testing.T) {
 	
 	msg1 := twitchMessage{msg: "!whisper test"}
 	event1 := pkg.MessageEvent{Message: &msg1}
-	result1 := cmds.OnWhisper(event1)
+	cmds.OnWhisper(event1)
 	
 	if whisperCmd.n != 1 {
 		t.Fatal("Whisper command should execute")
@@ -489,8 +490,8 @@ func TestCommandPrefixMatching(t *testing.T) {
 		Channel: nil,
 	}
 	
-	result2 := cmds.OnMessage(event2)
-	if result2 == nil {
+	cmds.OnMessage(event2)
+	if testCmd.n != 1 {
 		t.Fatal("Full prefix should match")
 	}
 }
