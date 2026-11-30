@@ -1,3 +1,6 @@
+test:
+	@go test -v ./cmd/... ./internal/... ./pkg/...
+
 swag:
 	@swag init --generalInfo cmd/bot/main.go
 
