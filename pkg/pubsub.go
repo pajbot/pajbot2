@@ -19,6 +19,12 @@ type PubSubSubscriptionHandler interface {
 	ConnectionSubscribed(source PubSubSource, topic string, parameters json.RawMessage) (bool, error)
 }
 
+// PubSubPublishFilter can optionally be implemented by a PubSubSubscriptionHandler
+// to filter published messages per subscriber based on its subscription parameters.
+type PubSubPublishFilter interface {
+	ShouldPublish(topic string, parameters json.RawMessage, data interface{}) bool
+}
+
 // PubSubSource is an interface that is responsible for a message being written into pubsub
 // This will be responsible for checking authorization
 type PubSubSource interface {

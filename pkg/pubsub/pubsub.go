@@ -72,9 +72,29 @@ func (ps *PubSub) Run() {
 }
 
 func (ps *PubSub) publish(source pkg.PubSubSource, topic string, data interface{}) {
+	ps.onSubscribeMutex.Lock()
+	var filters []pkg.PubSubPublishFilter
+	for _, handler := range ps.onSubscribe[topic] {
+		if filter, ok := handler.(pkg.PubSubPublishFilter); ok {
+			filters = append(filters, filter)
+		}
+	}
+	ps.onSubscribeMutex.Unlock()
+
 	ps.topicsMutex.Lock()
 
 	for _, l := range ps.topics[topic] {
+		allowed := true
+		for _, filter := range filters {
+			if !filter.ShouldPublish(topic, l.parameters, data) {
+				allowed = false
+				break
+			}
+		}
+		if !allowed {
+			continue
+		}
+
 		go func(listener *Listener) {
 			err := listener.Publish(source, topic, data)
 			if err != nil {
@@ -147,7 +167,11 @@ func (ps *PubSub) Subscribe(source pkg.PubSubSource, topic string, parameters js
 	{
 		ps.topicsMutex.Lock()
 		defer ps.topicsMutex.Unlock()
-		l := &Listener{source.Connection(), SubscriptionTypeContinuous}
+		var paramsCopy json.RawMessage
+		if len(parameters) > 0 {
+			paramsCopy = append(json.RawMessage(nil), parameters...)
+		}
+		l := &Listener{source.Connection(), SubscriptionTypeContinuous, paramsCopy}
 
 		ps.topics[topic] = append(ps.topics[topic], l)
 	}
@@ -182,7 +206,7 @@ func (ps *PubSub) SubscribeOnce(source pkg.PubSubSource, topic string) {
 	ps.topicsMutex.Lock()
 	defer ps.topicsMutex.Unlock()
 
-	ps.topics[topic] = append(ps.topics[topic], &Listener{source.Connection(), SubscriptionTypeOnce})
+	ps.topics[topic] = append(ps.topics[topic], &Listener{source.Connection(), SubscriptionTypeOnce, nil})
 }
 
 func (ps *PubSub) UnsubscribeAll(l *Listener) {

@@ -64,6 +64,7 @@ type Holder struct {
 var _ pkg.PubSubConnection = &Holder{}
 var _ pkg.PubSubSource = &Holder{}
 var _ pkg.PubSubSubscriptionHandler = &Holder{}
+var _ pkg.PubSubPublishFilter = &Holder{}
 
 func New(app pkg.Application) (*Holder, error) {
 	h := &Holder{
@@ -459,4 +460,30 @@ func (h *Holder) ConnectionSubscribed(source pkg.PubSubSource, topic string, par
 	}
 
 	return true, nil
+}
+
+func (h *Holder) ShouldPublish(topic string, parameters json.RawMessage, data interface{}) bool {
+	if topic != "ReportReceived" {
+		return true
+	}
+
+	var report Report
+	switch v := data.(type) {
+	case Report:
+		report = v
+	case *Report:
+		if v == nil {
+			return false
+		}
+		report = *v
+	default:
+		return false
+	}
+
+	var parsedParams reportReceivedParameters
+	if err := json.Unmarshal(parameters, &parsedParams); err != nil {
+		return false
+	}
+
+	return parsedParams.ChannelID != "" && parsedParams.ChannelID == report.Channel.GetID()
 }
