@@ -10,6 +10,7 @@ import (
 type Listener struct {
 	connection       pkg.PubSubConnection
 	subscriptionType SubscriptionType
+	parameters       json.RawMessage
 }
 
 func (l *Listener) Publish(source pkg.PubSubSource, topic string, data interface{}) error {
